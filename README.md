@@ -1,58 +1,86 @@
-# SWILL SCORM Auto (v1.5)
+# ⚡ SWILL SCORM Auto
 
-A **Manifest V3** Chrome / Edge extension for automating and QA-testing SCORM quizzes on **Brightspace** (including **Articulate Rise 360** packages).
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Browser: Chrome / Edge](https://img.shields.io/badge/Browser-Chrome%20%7C%20Edge%20%7C%20Brave-blue)
 
-## Features
+A simple **one-click** browser extension for **Brightspace** (Articulate Rise 360 & SCORM quizzes) that speeds through animations, answers quizzes, and shows your final score.
 
-- **`ON / OFF` Toggle:** One-click control from the browser toolbar icon or the floating badge in the bottom-right corner. State persists in `chrome.storage.local` and stays synced across all frames (`OFF` by default on install).
-- **Articulate Rise 360 Support:**
-  - Automatically fetches and decodes course data from `locales/*.js` (`atob` / `lzwCompress`);
-  - Supports both `multiple-choice` (radio) and `multiple-response` (checkbox) questions;
-  - Scoped strictly to the active quiz card (`.quiz-card--active`) with reliable `SUBMIT → NEXT` progression.
-- **Animation Killer:** Disables CSS animations, transitions, and blocking loading overlays ([speedup.css](speedup.css)).
-- **Progress & Score Summary:** Logs the final quiz score from the results screen (percentage, passing threshold, status) and SCORM API (`1.2` / `2004`) when available.
-- **Generic SCORM Fallback:** DOM-based fallback for non-Rise SCORM quizzes with marked correct answers.
+> ⭐ **If this extension helped you or saved you time, please give this repo a Star at the top right!** It helps more people find it and motivates future updates.
 
 ---
 
-## Installation (Chrome / Edge / Brave)
+## 🚀 How to Install (Takes 30 Seconds)
 
-1. Download the latest ZIP from the **Releases** tab and extract it (or clone the repo: `git clone ...`).
-2. Open `chrome://extensions` (or `edge://extensions` in Microsoft Edge).
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the `swill-scorm` folder.
-5. Pin the extension icon to your browser toolbar (via the puzzle icon) so you can see the **`ON`** / **`OFF`** badge at a glance.
+You don't need any coding skills or extra tools:
+
+1. **Download this project:**
+   - Click the green **`<> Code`** button above → **`Download ZIP`** (or grab the latest ZIP from [**Releases**](../../releases)).
+   - **Unzip** the downloaded folder anywhere you want (for example, on your Desktop).
+2. **Open Chrome Extensions:**
+   - Copy and paste `chrome://extensions` into your browser address bar and press **Enter** *(for Microsoft Edge, use `edge://extensions`)*.
+3. **Turn on Developer Mode:**
+   - Flip the **Developer mode** switch in the **top-right corner** to **ON**.
+4. **Add the extension:**
+   - Click **Load unpacked** (top-left) and select the unzipped **`swill-scorm`** folder *(the folder that contains `manifest.json`)*.
+5. **Pin it to your toolbar:**
+   - Click the **Puzzle icon (🧩)** next to your address bar and click the **Pin (📌)** next to **SWILL SCORM Auto** so you can always see the **ON / OFF** badge.
 
 ---
 
-## Usage
+## 🎮 How to Use
 
-1. Open a Brightspace SCORM quiz page.
-2. Click the extension icon — the toolbar badge turns green (**`ON`**) and the solver starts on the active quiz.
-3. Click the extension icon again (or click the bottom-right on-page badge) to switch back to **`OFF`** across all frames.
+1. Open any quiz lesson on **Brightspace**.
+2. Click the **SWILL SCORM Auto** icon in your browser toolbar:
+   - 🟢 **`ON`** — starts automatically and completes the active quiz.
+   - 🔴 **`OFF`** — stops immediately everywhere (stays `OFF` even if you refresh the page).
+3. Want to pause mid-quiz? Click the icon again or click the small floating status box in the **bottom-right corner** of the quiz.
 
-### DevTools Console Flags & Helpers
+---
 
-Available inside the quiz content frame context:
+## ✨ What It Does
 
-- `window.__SWILL_FAST__ = true` — reduces loop interval to `50ms` and allows auto-clicking final submit buttons (unless `__SWILL_SAFE__` is enabled).
-- `window.__SWILL_SAFE__ = true` — prevents auto-clicking final submit buttons.
-- `window.__SWILL_STATUS__()` — returns current status, solved count, and loaded answer count.
-- `window.__SWILL_DIAG__()` — returns extended diagnostics for the current frame, buttons, and scripts.
+- ✅ **Works with Single-Choice, True/False, and "Check all that apply" (Multiple-Response)** questions in Articulate Rise 360.
+- ⚡ **Skips slow fade animations** so pages move fast without waiting.
+- 🎛️ **Clean ON / OFF toggle** — stays completely out of your way when turned `OFF`.
+- 📊 **Score & Progress Log** — prints your final score and status when the quiz finishes (visible in the corner badge and `F12` Console).
+
+---
+
+## ❓ Troubleshooting
+
+- **Nothing happens when I open a quiz:**
+  Make sure the extension icon says **`ON`** (green), then refresh the quiz page (`F5`).
+- **I updated the files — how do I apply changes?**
+  Go to `chrome://extensions` and click the **Reload (↻)** button on the **SWILL SCORM Auto** card, then refresh the quiz page.
+
+---
+
+<details>
+<summary>🛠️ Advanced Options & Developer Console (Optional)</summary>
+
+Inside the quiz content frame in DevTools (`F12` → Console), you can use:
+
+- `window.__SWILL_FAST__ = true` — faster loop interval (`50ms`) and allows auto-clicking final submit buttons (unless `__SWILL_SAFE__` is set).
+- `window.__SWILL_SAFE__ = true` — blocks auto-clicking final submit buttons.
+- `window.__SWILL_STATUS__()` — prints current state and solved question count.
+- `window.__SWILL_DIAG__()` — prints frame and button diagnostics.
 - `window.__SWILL_TOGGLE__()` — toggles `ON / OFF` from the console.
 
+### Project Files
+- `manifest.json` — Chrome Manifest V3 extension config
+- `background.js` — toolbar `ON / OFF` toggle & badge icon state
+- `bridge.js` — syncs toggle state across frames via `chrome.storage`
+- `solver.js` — quiz solver, Rise 360 decoder, navigation, and score summary
+- `speedup.css` — disables animations, transitions, and loading overlays
+
+</details>
+
 ---
 
-## Project Structure
+## ⭐ Support the Project
 
-- `manifest.json` — Manifest V3 config (`MAIN` and `ISOLATED` content scripts, `storage`, `action`).
-- `background.js` — service worker handling toolbar `ON / OFF` toggle and badge updates.
-- `bridge.js` — `ISOLATED` world bridge syncing `chrome.storage.local` with the page via `window.postMessage`.
-- `solver.js` — core `MAIN` world script: Rise 360 decoding, answer selection, navigation, and progress reporting.
-- `speedup.css` — disables animations, transitions, and loading overlays.
+If this saved you time, **drop a ⭐ Star** on this repository and share it with friends!
 
----
+## 📄 License
 
-## Disclaimer
-
-This project is provided strictly for educational purposes, studying SCORM / Articulate Rise 360 internals, and QA-testing your own courseware. You are solely responsible for how you use it on third-party platforms.
+[MIT License](LICENSE) — free to use, modify, and share. Provided for educational and QA-testing purposes only.
