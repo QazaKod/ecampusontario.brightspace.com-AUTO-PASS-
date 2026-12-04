@@ -5,7 +5,7 @@ async function syncActionBadge(enabled) {
     await chrome.action.setBadgeText({ text: enabled ? 'ON' : 'OFF' });
     await chrome.action.setBadgeBackgroundColor({ color: enabled ? '#16a34a' : '#dc2626' });
     await chrome.action.setTitle({
-      title: `SWILL SCORM Auto: ${enabled ? 'ВКЛ (нажми чтобы выключить)' : 'ВЫКЛ (нажми чтобы включить)'}`
+      title: `SWILL SCORM Auto: ${enabled ? 'ON (click to disable)' : 'OFF (click to enable)'}`
     });
   } catch {}
 }

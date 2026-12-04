@@ -1,58 +1,58 @@
 # SWILL SCORM Auto (v1.5)
 
-Расширение для Chrome / Edge (**Manifest V3**) для автоматизации прохождения и QA-тестирования SCORM-квизов на **Brightspace** (включая пакеты **Articulate Rise 360**).
+A **Manifest V3** Chrome / Edge extension for automating and QA-testing SCORM quizzes on **Brightspace** (including **Articulate Rise 360** packages).
 
-## Возможности
+## Features
 
-- **Переключатель `ON / OFF`:** управление в один клик по иконке расширения на панели браузера или по бейджу в правом нижнем углу страницы. Состояние сохраняется в `chrome.storage.local` и синхронизируется между всеми фреймами (по умолчанию при установке — `OFF`).
-- **Поддержка Articulate Rise 360:**
-  - автоматическое декодирование данных курса из `locales/*.js` (`atob` / `lzwCompress`);
-  - поддержка одиночного выбора (`multiple-choice`) и множественного выбора (`multiple-response`);
-  - привязка строго к активной карточке (`.quiz-card--active`) и корректный переход `SUBMIT → NEXT`.
-- **Ускорение интерфейса:** отключение CSS-анимаций и переходов ([speedup.css](speedup.css)).
-- **Итоговый лог прогресса:** по завершении квиза выводит в консоль результат с экрана (процент / проходной балл / статус) и данные из SCORM API (`1.2` / `2004`), если они доступны.
-- **Запасной режим:** базовый DOM-поиск для стандартных не-Rise SCORM-тестов с разметкой правильных ответов.
-
----
-
-## Установка (Chrome / Edge / Brave)
-
-1. Скачай последний релиз (ZIP-архив) со вкладки **Releases** и распакуй папку (или склонируй репозиторий: `git clone ...`).
-2. Открой в браузере `chrome://extensions` (для Edge — `edge://extensions`).
-3. Включи **Режим разработчика** (*Developer mode*) в правом верхнем углу.
-4. Нажми **Загрузить распакованное расширение** (*Load unpacked*) и выбери папку `swill-scorm`.
-5. Закрепи иконку расширения на панели браузера (через значок пазла), чтобы видеть индикатор **`ON`** / **`OFF`**.
+- **`ON / OFF` Toggle:** One-click control from the browser toolbar icon or the floating badge in the bottom-right corner. State persists in `chrome.storage.local` and stays synced across all frames (`OFF` by default on install).
+- **Articulate Rise 360 Support:**
+  - Automatically fetches and decodes course data from `locales/*.js` (`atob` / `lzwCompress`);
+  - Supports both `multiple-choice` (radio) and `multiple-response` (checkbox) questions;
+  - Scoped strictly to the active quiz card (`.quiz-card--active`) with reliable `SUBMIT → NEXT` progression.
+- **Animation Killer:** Disables CSS animations, transitions, and blocking loading overlays ([speedup.css](speedup.css)).
+- **Progress & Score Summary:** Logs the final quiz score from the results screen (percentage, passing threshold, status) and SCORM API (`1.2` / `2004`) when available.
+- **Generic SCORM Fallback:** DOM-based fallback for non-Rise SCORM quizzes with marked correct answers.
 
 ---
 
-## Использование
+## Installation (Chrome / Edge / Brave)
 
-1. Открой страницу с SCORM-тестом на Brightspace.
-2. Нажми на иконку расширения — значок переключится на зелёный **`ON`**, и скрипт начнёт прохождение активного квиза.
-3. Повторный клик по иконке (или по бейджу в правом нижнем углу) переключает расширение в **`OFF`** и останавливает работу во всех фреймах.
-
-### Дополнительные флаги в DevTools Console
-
-В контексте фрейма с контентом доступны вспомогательные флаги и функции:
-
-- `window.__SWILL_FAST__ = true` — уменьшает интервал цикла до `50ms` и разрешает автонажатие финальной кнопки отправки (если не включён `__SWILL_SAFE__`).
-- `window.__SWILL_SAFE__ = true` — блокирует автонажатие финальной кнопки отправки теста.
-- `window.__SWILL_STATUS__()` — текущий статус, счётчик решённых вопросов и загруженных ответов.
-- `window.__SWILL_DIAG__()` — расширенная диагностика фрейма, кнопок и скриптов.
-- `window.__SWILL_TOGGLE__()` — переключение `ON / OFF` из консоли.
+1. Download the latest ZIP from the **Releases** tab and extract it (or clone the repo: `git clone ...`).
+2. Open `chrome://extensions` (or `edge://extensions` in Microsoft Edge).
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the `swill-scorm` folder.
+5. Pin the extension icon to your browser toolbar (via the puzzle icon) so you can see the **`ON`** / **`OFF`** badge at a glance.
 
 ---
 
-## Структура проекта
+## Usage
 
-- `manifest.json` — конфигурация Manifest V3 (content scripts для `MAIN` и `ISOLATED` миров, `storage`, `action`).
-- `background.js` — service worker для кнопки `ON / OFF` и обновления значка на иконке расширения.
-- `bridge.js` — мост (`ISOLATED` world) для синхронизации `chrome.storage.local` со страницей через `window.postMessage`.
-- `solver.js` — основная логика (`MAIN` world): декодирование Rise 360, выбор ответов, навигация и сбор итогового прогресса.
-- `speedup.css` — отключение анимаций, переходов и оверлеев загрузки.
+1. Open a Brightspace SCORM quiz page.
+2. Click the extension icon — the toolbar badge turns green (**`ON`**) and the solver starts on the active quiz.
+3. Click the extension icon again (or click the bottom-right on-page badge) to switch back to **`OFF`** across all frames.
+
+### DevTools Console Flags & Helpers
+
+Available inside the quiz content frame context:
+
+- `window.__SWILL_FAST__ = true` — reduces loop interval to `50ms` and allows auto-clicking final submit buttons (unless `__SWILL_SAFE__` is enabled).
+- `window.__SWILL_SAFE__ = true` — prevents auto-clicking final submit buttons.
+- `window.__SWILL_STATUS__()` — returns current status, solved count, and loaded answer count.
+- `window.__SWILL_DIAG__()` — returns extended diagnostics for the current frame, buttons, and scripts.
+- `window.__SWILL_TOGGLE__()` — toggles `ON / OFF` from the console.
 
 ---
 
-## Дисклеймер
+## Project Structure
 
-Проект предназначен исключительно для образовательных целей, изучения структуры SCORM/Rise 360 и QA-тестирования собственных учебных материалов. Ответственность за использование расширения на сторонних платформах несёт пользователь.
+- `manifest.json` — Manifest V3 config (`MAIN` and `ISOLATED` content scripts, `storage`, `action`).
+- `background.js` — service worker handling toolbar `ON / OFF` toggle and badge updates.
+- `bridge.js` — `ISOLATED` world bridge syncing `chrome.storage.local` with the page via `window.postMessage`.
+- `solver.js` — core `MAIN` world script: Rise 360 decoding, answer selection, navigation, and progress reporting.
+- `speedup.css` — disables animations, transitions, and loading overlays.
+
+---
+
+## Disclaimer
+
+This project is provided strictly for educational purposes, studying SCORM / Articulate Rise 360 internals, and QA-testing your own courseware. You are solely responsible for how you use it on third-party platforms.

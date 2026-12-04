@@ -7,7 +7,7 @@
     "storage"
   ],
   "action": {
-    "default_title": "SWILL SCORM Auto (Вкл / Выкл)"
+    "default_title": "SWILL SCORM Auto (On / Off)"
   },
   "background": {
     "service_worker": "background.js"

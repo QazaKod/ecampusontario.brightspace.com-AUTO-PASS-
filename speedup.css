@@ -1,4 +1,4 @@
-/* SWILL speedup.css — глобальный killswitch для анимаций и переходов */
+/* SWILL speedup.css — global killswitch for animations and transitions */
 *, *::before, *::after {
   animation-duration:       0.001s !important;
   animation-delay:          0s      !important;
@@ -7,7 +7,7 @@
   scroll-behavior:          auto    !important;
 }
 
-/* Rise-специфичные классы (Articulate) */
+/* Articulate Rise specific classes */
 .rise-animation,
 .rise-fade-in,
 .rise-slide-in,
@@ -22,7 +22,7 @@
   transform: none !important;
 }
 
-/* Спиннеры и оверлеи загрузки не должны блокировать контент */
+/* Loading spinners and overlays must not block content */
 [class*="loader"]:not([class*="hide"]),
 [class*="spinner"],
 [class*="overlay"][class*="loading"] {
@@ -30,7 +30,7 @@
   visibility: hidden !important;
 }
 
-/* Rise блокирующие рекламные фидбек-экраны — ускоряем появление кнопки Continue */
+/* Rise feedback screens — speed up Continue button appearance */
 [class*="continue"],
 [class*="quiz-feedback"] [role="button"],
 .quiz-feedback button {
@@ -38,7 +38,7 @@
   transition: none !important;
 }
 
-/* prefers-reduced-motion — если Rise её уважает, это дублирует killswitch */
+/* prefers-reduced-motion — duplicates killswitch when respected by Rise */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

@@ -3,7 +3,7 @@
   if (window.__SWILL_LOADED__) return;
   window.__SWILL_LOADED__ = true;
 
-  // Не запускаемся в пустых и служебных SCORM-фреймах
+  // Skip empty and service SCORM frames
   if (/^about:blank$/i.test(location.href) || /\/(blank|AICCComm|indexAPI|intermediate)\.html/i.test(location.pathname)) {
     return;
   }
@@ -14,7 +14,7 @@
   const log  = (...a) => console.log(`%c[${TAG}]`, 'color:#0af', ...a);
   const warn = (...a) => console.warn(`[${TAG}]`, ...a);
 
-  // ---- CSS-inject: гарантия 0-анимаций ----
+  // ---- CSS-inject: force 0s animations ----
   function injectSpeedCSS() {
     if (document.getElementById('__swill_speed__')) return;
     const s = document.createElement('style');
@@ -63,16 +63,16 @@
     if (running) {
       injectSpeedCSS();
       stuckCounter = 0;
-      if (isContentFrame) log('ВКЛ');
-      if (hasQuizOnPage()) status('ВКЛ — запуск...', '#0f0');
+      if (isContentFrame) log('ON');
+      if (hasQuizOnPage()) status('ON — starting...', '#0f0');
       if (!loopActive) loop();
     } else {
       removeSpeedCSS();
-      if (isContentFrame) log('ВЫКЛ');
+      if (isContentFrame) log('OFF');
       if (hasQuizOnPage() || quizReported) {
-        status('ВЫКЛ (нажми чтобы включить)', '#f80');
+        status('OFF (click to enable)', '#f80');
       } else {
-        status('ВЫКЛ', '#888', false);
+        status('OFF', '#888', false);
       }
     }
   }
@@ -96,7 +96,7 @@
     return out;
   }
 
-  // Реальная видимость и кликабельность (отсекает visually-hidden-always и aria-disabled="true")
+  // Real visibility and clickability check (filters out visually-hidden-always and aria-disabled="true")
   function isClickable(el) {
     if (!el || el.disabled) return false;
     if (el.getAttribute('aria-disabled') === 'true') return false;
@@ -141,7 +141,7 @@
     } catch (e) { warn('click fail', e); }
   }
 
-  // ---- Rise 360: загрузка ответов из locales/*.js ----
+  // ---- Rise 360: load answers from locales/*.js ----
   let riseMap = null;      // Map<normalizedQuestion, string[] (normalizedCorrectAnswers)>
   let riseLoading = false;
   let riseLoadFailed = false;
@@ -175,15 +175,15 @@
         tryParse(() => window.lzwCompress?.unpack(atob(encoded)));
 
       if (!data || typeof data !== 'object') {
-        // Возможно lzwCompress ещё не подгрузился — попробуем позже
+        // lzwCompress may not be loaded yet — retry later
         riseLoading = false;
         return null;
       }
 
       const map = new Map();
       const seen = new Set();
-      // Приоритет: q.correct (строка/массив) -> q.correctAnswers -> a.correct (только если нет q.correct)
-      // В Rise 360 при смене ответа автором на другой, у старого варианта остаётся устаревшее a.correct: true
+      // Priority: q.correct (string/array) -> q.correctAnswers -> a.correct (only if q.correct is absent).
+      // In Rise 360, when an author changes the correct option, stale a.correct: true can remain on the old option.
       const getCorrectOpts = (q, opts) => {
         if (typeof q.correct === 'string' && q.correct) {
           return opts.filter(a => a.id != null && a.id === q.correct);
@@ -221,7 +221,7 @@
     return riseMap;
   }
 
-  // ---- Generic SCORM fallback (не-Rise) ----
+  // ---- Generic SCORM fallback (non-Rise) ----
   const SELECTORS_CORRECT = [
     '[data-correct="true"]','[data-answer="true"]','[data-is-correct="true"]',
     '[data-choice-correct="true"]','.correct','.is-correct','.right',
@@ -276,7 +276,7 @@
     return blocks;
   }
 
-  // ---- Кнопки навигации ----
+  // ---- Navigation buttons ----
   const FINAL_SUBMIT_RE = /(submit\s*(quiz|test|attempt|all)|finish(\s*attempt)?|end\s*(attempt|quiz|test)|сдать|завершить\s*(тест|попытк|квиз|экзамен)|итогов)/i;
   const ADVANCE_RE      = /^(next|далее|дальше|continue|продолж|submit|провер|ответить|check\s*answer|submit\s*answer|done|ок|ok)$/i;
   const FEEDBACK_CONTINUE_RE = /^(continue|next|продолж|далее|дальше|got\s*it)$/i;
@@ -383,21 +383,21 @@
 
     if (!pctMatch && !fracMatch && !statusMatch) return null;
     return {
-      percent: pctMatch ? `${pctMatch[1]}%${passMatch ? ` (проходной ${passMatch[1]}%)` : ''}` : null,
+      percent: pctMatch ? `${pctMatch[1]}%${passMatch ? ` (passing ${passMatch[1]}%)` : ''}` : null,
       fraction: fracMatch ? `${fracMatch[1]}/${fracMatch[2]}` : null,
       status: statusMatch ? statusMatch[1] : null
     };
   }
 
-  function reportProgress(reason = 'итог') {
+  function reportProgress(reason = 'summary') {
     const dom = readDomQuizResult();
     const scorm = readScormProgress();
-    const totalHint = riseMap?.size ? ` (в курсе вопросов: ${riseMap.size})` : '';
-    const parts = [`решено: ${quizSolvedCount || solvedCount}${totalHint}`];
+    const totalHint = riseMap?.size ? ` (total in course: ${riseMap.size})` : '';
+    const parts = [`solved: ${quizSolvedCount || solvedCount}${totalHint}`];
 
     if (dom) {
       const domStr = [dom.percent, dom.fraction, dom.status].filter(Boolean).join(' · ');
-      if (domStr) parts.push(`экран: ${domStr}`);
+      if (domStr) parts.push(`screen: ${domStr}`);
     }
     if (scorm) {
       const score = scorm.raw
@@ -408,7 +408,7 @@
     }
 
     const summary = parts.join(' | ');
-    console.log(`%c[${TAG}] 📊 Прогресс (${reason}): ${summary}`, 'color:#0f0;font-weight:bold');
+    console.log(`%c[${TAG}] 📊 Progress (${reason}): ${summary}`, 'color:#0f0;font-weight:bold');
     status(`done · ${summary}`, '#0f0');
     return summary;
   }
@@ -426,7 +426,7 @@
   // ---- Solve Rise active card ----
   async function solveRiseCard(card) {
     const nextBtn = card.querySelector('.quiz-card__next button');
-    if (isClickable(nextBtn)) return false; // Уже отвечено, ждём NEXT
+    if (isClickable(nextBtn)) return false; // Already answered, waiting for NEXT
 
     const titleEl = card.querySelector('.quiz-card__title');
     const qText = norm(titleEl?.textContent || '');
@@ -469,7 +469,7 @@
           await sleep(30);
         }
       } else if (isCheckbox && alreadyChecked) {
-        // Снимаем лишнюю галочку в multiple-response
+        // Uncheck extra checkbox in multiple-response
         clickEl(opt);
         clicked++;
         await sleep(30);
@@ -527,8 +527,8 @@
       }
       stuckCounter++;
       if (stuckCounter >= 4) {
-        warn('stuck: кнопка не меняет состояние после 4 попыток. Пауза.');
-        status('stuck — нажми бейдж чтобы продолжить', '#f80');
+        warn('stuck: button did not change state after 4 attempts. Paused.');
+        status('stuck — click badge to resume', '#f80');
         running = false;
         return false;
       }
@@ -586,7 +586,7 @@
         if (hadRiseQuiz && !quizReported) {
           await sleep(500);
           if (!document.querySelector('.quiz-card.quiz-card--active')) {
-            reportProgress('квиз завершён');
+            reportProgress('quiz completed');
             quizReported = true;
             hadRiseQuiz = false;
             quizSolvedCount = 0;
@@ -594,7 +594,7 @@
           continue;
         }
 
-        // Не Rise: проверяем только если есть потенциальные контролы квиза
+        // Non-Rise fallback: proceed only if potential quiz controls exist
         const hasQuizDom = document.querySelector('input[type=radio], input[type=checkbox], [role="radio"], [role="checkbox"], .correct, [data-correct="true"]');
         if (!hasQuizDom) {
           if (!quizReported) status('idle', '#888', false);
@@ -634,8 +634,8 @@
         const finalBtn = findFinalSubmitButton();
         if (finalBtn && !(window.__SWILL_FAST__ && !window.__SWILL_SAFE__)) {
           const label = (finalBtn.textContent || finalBtn.value || '').trim();
-          reportProgress('готов к отправке');
-          status(`READY · final "${label}" — жми вручную`, '#ff0');
+          reportProgress('ready to submit');
+          status(`READY · final "${label}" — click manually`, '#ff0');
           running = false;
         } else if (waitingFor) {
           log(`waiting · "${waitingFor}"`);
@@ -679,6 +679,6 @@
   });
 
   log(`v${VERSION} loaded in`, location.href);
-  log('fast: __SWILL_FAST__=true | safe-final: __SWILL_SAFE__=true (блокирует финальный Submit)');
+  log('fast: __SWILL_FAST__=true | safe-final: __SWILL_SAFE__=true (blocks final Submit)');
   window.postMessage({ __swill: true, type: 'READY' }, '*');
 })();
