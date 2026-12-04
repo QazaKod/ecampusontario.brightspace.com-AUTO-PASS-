@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "SWILL SCORM Auto",
+  "version": "1.5",
+  "description": "Auto-solver + animation killer for Brightspace SCORM quizzes",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "SWILL SCORM Auto (Вкл / Выкл)"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.brightspace.com/*",
+        "https://*.content-service.brightspace.com/*",
+        "https://*.api.brightspace.com/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_start",
+      "world": "MAIN",
+      "css": ["speedup.css"],
+      "js": ["solver.js"]
+    },
+    {
+      "matches": [
+        "https://*.brightspace.com/*",
+        "https://*.content-service.brightspace.com/*",
+        "https://*.api.brightspace.com/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_start",
+      "world": "ISOLATED",
+      "js": ["bridge.js"]
+    }
+  ],
+  "host_permissions": [
+    "https://*.brightspace.com/*",
+    "https://*.content-service.brightspace.com/*"
+  ]
+}

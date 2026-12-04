@@ -1,0 +1,12 @@
+# OS & Editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Build & Packages
+*.zip
+*.crx
+*.pem
+node_modules/
